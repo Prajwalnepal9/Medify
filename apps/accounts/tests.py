@@ -101,11 +101,18 @@ class AuthenticationTests(TestCase):
         patient_response = self.client.get(reverse('patient_signup'))
         self.assertContains(patient_response, 'Date of birth')
         self.assertNotContains(patient_response, 'Specialty')
+        self.assertContains(patient_response, 'data-password-toggle', count=2)
 
         doctor_response = self.client.get(reverse('doctor_signup'))
         self.assertContains(doctor_response, 'Specialty')
         self.assertContains(doctor_response, 'License number')
         self.assertNotContains(doctor_response, 'Date of birth')
+        self.assertContains(doctor_response, 'data-password-toggle', count=2)
+
+    def test_login_page_has_password_visibility_toggle(self):
+        response = self.client.get(reverse('login'))
+        self.assertContains(response, 'data-password-toggle')
+        self.assertContains(response, 'aria-controls="id_password"')
 
     def test_patient_signup_cannot_view_another_patient_records(self):
         from apps.appointments.models import Appointment
