@@ -80,3 +80,12 @@ class AuthenticationTests(TestCase):
             self.client.get(reverse('password_reset_complete')).status_code,
             200,
         )
+
+    def test_admin_login_shortcut_redirects_to_admin(self):
+        response = self.client.get('/accounts/login/admin')
+
+        self.assertRedirects(
+            response,
+            reverse('admin:index'),
+            fetch_redirect_response=False,
+        )

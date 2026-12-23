@@ -20,6 +20,6 @@ Open `http://127.0.0.1:8000/`, create an account, and sign in. The account is us
 - Searchable patient and doctor directories
 - Appointment scheduling and status tracking
 - Invoice creation, status tracking, and patient association
-- Django admin at `/manage/`
+- Django admin at `/manage/` (`/accounts/login/admin` redirects there)
 
 Password reset messages are printed to the development console email backend.
