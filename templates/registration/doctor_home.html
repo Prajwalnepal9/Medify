@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Doctor dashboard | Medify{% endblock %}
+{% block page_title %}Doctor dashboard{% endblock %}
+{% block content %}
+    <section class="welcome-row">
+        <div>
+            <p class="eyebrow">Doctor workspace</p>
+            <h1>Welcome, Dr. {{ doctor.full_name }}.</h1>
+            <p class="muted">{{ doctor.specialty }} · {{ patient_count }} assigned patient{{ patient_count|pluralize }}</p>
+        </div>
+        <a class="button button-outline" href="{% url 'doctors:doctor_detail' doctor.pk %}">View my profile</a>
+    </section>
+    <section class="dashboard-grid">
+        <div class="panel">
+            <div class="panel-heading">
+                <div><p class="eyebrow">Your schedule</p><h2>Upcoming appointments</h2></div>
+                <a class="text-link" href="{% url 'appointments:appointment_list' %}">View all →</a>
+            </div>
+            {% if upcoming_appointments %}
+                <div class="appointment-feed">
+                    {% for appointment in upcoming_appointments %}
+                        <a class="feed-item" href="{% url 'appointments:appointment_detail' appointment.pk %}">
+                            <span class="feed-date"><strong>{{ appointment.scheduled_at|date:"d" }}</strong><span>{{ appointment.scheduled_at|date:"M" }}</span></span>
+                            <span class="feed-copy"><strong>{{ appointment.patient.full_name }}</strong><span>{{ appointment.scheduled_at|date:"g:i A" }}{% if appointment.clinic %} · {{ appointment.clinic.name }}{% endif %}</span></span>
+                        </a>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state"><strong>No upcoming appointments</strong><span>Your clinic schedule is clear.</span></div>
+            {% endif %}
+        </div>
+        <div class="panel">
+            <div class="panel-heading"><div><p class="eyebrow">Practice settings</p><h2>Clinics &amp; hours</h2></div></div>
+            <div class="simple-list">
+                <a class="simple-list-item" href="{% url 'doctors:clinic_list' %}"><span class="feed-copy"><strong>Manage clinics</strong><span>Add or update your clinic locations</span></span><span aria-hidden="true">→</span></a>
+                <a class="simple-list-item" href="{% url 'doctors:availability_list' %}"><span class="feed-copy"><strong>Manage availability</strong><span>Set weekly hours and effective dates</span></span><span aria-hidden="true">→</span></a>
+                <a class="simple-list-item" href="{% url 'patients:patient_list' %}"><span class="feed-copy"><strong>Assigned patients</strong><span>View patients linked to your appointments</span></span><span aria-hidden="true">→</span></a>
+            </div>
+        </div>
+    </section>
+{% endblock %}

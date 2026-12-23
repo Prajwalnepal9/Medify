@@ -18,6 +18,13 @@ class Appointment(models.Model):
         on_delete=models.PROTECT,
         related_name="appointments",
     )
+    clinic = models.ForeignKey(
+        "doctors.Clinic",
+        on_delete=models.SET_NULL,
+        related_name="appointments",
+        blank=True,
+        null=True,
+    )
     scheduled_at = models.DateTimeField()
     reason = models.TextField(blank=True)
     status = models.CharField(

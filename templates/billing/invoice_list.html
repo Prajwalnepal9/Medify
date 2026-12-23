@@ -4,7 +4,7 @@
 {% block content %}
     <div class="page-heading">
         <div><p class="eyebrow">Clinic finance</p><h1>Invoices</h1><p class="muted">Create and track patient billing.</p></div>
-        <a class="button" href="{% url 'billing:invoice_create' %}"><span aria-hidden="true">＋</span> Create invoice</a>
+        {% if not user.patient_profile %}<a class="button" href="{% url 'billing:invoice_create' %}"><span aria-hidden="true">＋</span> Create invoice</a>{% endif %}
     </div>
     <section class="panel">
         <form class="toolbar" method="get">
@@ -27,14 +27,14 @@
                             <td>{{ invoice.due_date|date:"M j, Y"|default:"—" }}</td>
                             <td class="amount-cell">${{ invoice.amount|floatformat:2 }}</td>
                             <td><span class="status-badge status-{{ invoice.status }}">{{ invoice.get_status_display }}</span></td>
-                            <td class="table-action"><a href="{% url 'billing:invoice_update' invoice.pk %}">Edit</a></td>
+                            <td class="table-action">{% if not user.patient_profile %}<a href="{% url 'billing:invoice_update' invoice.pk %}">Edit</a>{% endif %}</td>
                         </tr>
                     {% endfor %}
                 </tbody>
             </table></div>
             {% include "includes/pagination.html" %}
         {% else %}
-            <div class="empty-state"><span class="empty-icon" aria-hidden="true">＄</span><strong>No invoices found</strong><span>Create an invoice to track a patient’s billing.</span><a class="button" href="{% url 'billing:invoice_create' %}">Create invoice</a></div>
+            <div class="empty-state"><span class="empty-icon" aria-hidden="true">＄</span><strong>No invoices found</strong><span>{% if user.patient_profile %}Your invoices will appear here.{% else %}Create an invoice to track a patient’s billing.{% endif %}</span>{% if not user.patient_profile %}<a class="button" href="{% url 'billing:invoice_create' %}">Create invoice</a>{% endif %}</div>
         {% endif %}
     </section>
 {% endblock %}

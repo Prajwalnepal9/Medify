@@ -4,7 +4,7 @@
 {% block content %}
     <div class="page-heading">
         <div><p class="eyebrow">Care team</p><h1>Doctors</h1><p class="muted">Manage provider profiles and availability.</p></div>
-        <a class="button" href="{% url 'doctors:doctor_create' %}"><span aria-hidden="true">＋</span> Add doctor</a>
+        {% if not user.doctor_profile and not user.patient_profile %}<a class="button" href="{% url 'doctors:doctor_create' %}"><span aria-hidden="true">＋</span> Add doctor</a>{% endif %}
     </div>
     <section class="panel">
         <form class="toolbar" method="get">
@@ -21,14 +21,14 @@
                             <td>{{ doctor.specialty }}</td>
                             <td><span class="table-primary-text">{{ doctor.email|default:"—" }}</span><span class="table-secondary">{{ doctor.phone|default:"No phone added" }}</span></td>
                             <td><span class="status-badge {% if doctor.is_active %}status-active{% else %}status-inactive{% endif %}">{% if doctor.is_active %}Active{% else %}Inactive{% endif %}</span></td>
-                            <td class="table-action"><a href="{% url 'doctors:doctor_update' doctor.pk %}">Edit</a></td>
+                            <td class="table-action">{% if not user.patient_profile %}<a href="{% url 'doctors:doctor_update' doctor.pk %}">Edit</a>{% endif %}</td>
                         </tr>
                     {% endfor %}
                 </tbody>
             </table></div>
             {% include "includes/pagination.html" %}
         {% else %}
-            <div class="empty-state"><span class="empty-icon" aria-hidden="true">✚</span><strong>No doctors found</strong><span>Add a doctor to your clinic’s care team.</span><a class="button" href="{% url 'doctors:doctor_create' %}">Add a doctor</a></div>
+            <div class="empty-state"><span class="empty-icon" aria-hidden="true">✚</span><strong>No doctors found</strong><span>Add a doctor to your clinic’s care team.</span>{% if not user.patient_profile %}<a class="button" href="{% url 'doctors:doctor_create' %}">Add a doctor</a>{% endif %}</div>
         {% endif %}
     </section>
 {% endblock %}

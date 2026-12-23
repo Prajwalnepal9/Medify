@@ -4,7 +4,7 @@
 {% block content %}
     <div class="page-heading">
         <div><p class="eyebrow">Clinic finance</p><h1>Invoice #{{ invoice.pk }}</h1><p class="muted">Issued {{ invoice.issued_on|date:"F j, Y" }}</p></div>
-        <div class="heading-actions"><a class="button button-outline" href="{% url 'billing:invoice_update' invoice.pk %}">Edit invoice</a><a class="button button-danger-outline" href="{% url 'billing:invoice_delete' invoice.pk %}">Delete</a></div>
+        {% if not user.patient_profile %}<div class="heading-actions"><a class="button button-outline" href="{% url 'billing:invoice_update' invoice.pk %}">Edit invoice</a><a class="button button-danger-outline" href="{% url 'billing:invoice_delete' invoice.pk %}">Delete</a></div>{% endif %}
     </div>
     <section class="panel detail-panel invoice-detail-card">
         <div class="panel-heading"><div><p class="eyebrow">Payment summary</p><h2>${{ invoice.amount|floatformat:2 }}</h2></div><span class="status-badge status-{{ invoice.status }}">{{ invoice.get_status_display }}</span></div>

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Clinics | Medify{% endblock %}
+{% block page_title %}My clinics{% endblock %}
+{% block content %}
+    <div class="page-heading">
+        <div><p class="eyebrow">Practice locations</p><h1>Clinics</h1><p class="muted">Manage the locations where you see patients.</p></div>
+        <a class="button" href="{% url 'doctors:clinic_create' %}">＋ Add clinic</a>
+    </div>
+    <section class="panel">
+        {% if clinics %}
+            <div class="table-wrap"><table>
+                <thead><tr><th>Clinic</th><th>Doctor</th><th>Phone</th><th>Address</th><th>Actions</th></tr></thead>
+                <tbody>
+                    {% for clinic in clinics %}
+                        <tr>
+                            <td>{{ clinic.name }}</td>
+                            <td>{{ clinic.owner.full_name }}</td>
+                            <td>{{ clinic.phone|default:"—" }}</td>
+                            <td>{{ clinic.address|truncatechars:60 }}</td>
+                            <td class="table-action"><a href="{% url 'doctors:clinic_update' clinic.pk %}">Edit</a> · <a href="{% url 'doctors:clinic_delete' clinic.pk %}">Delete</a></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table></div>
+            {% include "includes/pagination.html" %}
+        {% else %}
+            <div class="empty-state"><strong>No clinics yet</strong><span>Add a clinic before setting its hours.</span><a class="button" href="{% url 'doctors:clinic_create' %}">Add clinic</a></div>
+        {% endif %}
+    </section>
+{% endblock %}

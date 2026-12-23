@@ -1,23 +1,31 @@
 {% extends "base.html" %}
-{% block title %}Create account | Medify{% endblock %}
+{% block title %}Register as {% if role == "doctor" %}a doctor{% else %}a patient{% endif %} | Medify{% endblock %}
 {% block page_title %}Create account{% endblock %}
 {% block content %}
     <section class="panel auth-form-panel">
         <p class="eyebrow">Get started</p>
-        <h1>Create your Medify account</h1>
-        <p class="muted">Sign up to manage your clinic workspace.</p>
+        <h1>Register as {% if role == "doctor" %}a doctor{% else %}a patient{% endif %}</h1>
+        {% if role == "doctor" %}
+            <p class="muted">Provide your professional details, license, clinic, and weekly availability. An administrator must approve your license before your doctor workspace becomes active.</p>
+        {% else %}
+            <p class="muted">Create your patient account to view your own appointments and invoices.</p>
+        {% endif %}
         <form method="post" class="stacked-form" novalidate>
             {% csrf_token %}
+            {{ form.role }}
             {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
             {% for field in form %}
-                <div class="form-field">
-                    {{ field.label_tag }}{{ field }}
-                    {% if field.help_text %}<small>{{ field.help_text|safe }}</small>{% endif %}
-                    {% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
-                </div>
+                {% if field.name != "role" %}
+                    <div class="form-field">
+                        {{ field.label_tag }}{{ field }}
+                        {% if field.help_text %}<small>{{ field.help_text|safe }}</small>{% endif %}
+                        {% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+                    </div>
+                {% endif %}
             {% endfor %}
             <button class="button button-full" type="submit">Create account</button>
         </form>
         <p class="auth-form-footer">Already have an account? <a href="{% url 'login' %}">Sign in</a></p>
+        <p class="auth-form-footer"><a href="{% url 'signup' %}">Choose a different account type</a></p>
     </section>
 {% endblock %}

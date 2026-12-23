@@ -4,7 +4,7 @@
 {% block content %}
     <div class="page-heading">
         <div><p class="eyebrow">Clinic schedule</p><h1>Appointment details</h1><p class="muted">{{ appointment.scheduled_at|date:"l, F j, Y · g:i A" }}</p></div>
-        <div class="heading-actions"><a class="button button-outline" href="{% url 'appointments:appointment_update' appointment.pk %}">Edit appointment</a><a class="button button-danger-outline" href="{% url 'appointments:appointment_delete' appointment.pk %}">Delete</a></div>
+        {% if not user.patient_profile %}<div class="heading-actions"><a class="button button-outline" href="{% url 'appointments:appointment_update' appointment.pk %}">Edit appointment</a>{% if not user.doctor_profile %}<a class="button button-danger-outline" href="{% url 'appointments:appointment_delete' appointment.pk %}">Delete</a>{% endif %}</div>{% endif %}
     </div>
     <section class="panel detail-panel">
         <div class="panel-heading"><div><p class="eyebrow">Visit summary</p><h2>{{ appointment.patient.full_name }}</h2></div><span class="status-badge status-{{ appointment.status }}">{{ appointment.get_status_display }}</span></div>
@@ -12,9 +12,10 @@
             <div><dt>Patient</dt><dd><a href="{% url 'patients:patient_detail' appointment.patient.pk %}">{{ appointment.patient.full_name }}</a></dd></div>
             <div><dt>Doctor</dt><dd><a href="{% url 'doctors:doctor_detail' appointment.doctor.pk %}">Dr. {{ appointment.doctor.full_name }}</a></dd></div>
             <div><dt>Date and time</dt><dd>{{ appointment.scheduled_at|date:"F j, Y · g:i A" }}</dd></div>
+            {% if appointment.clinic %}<div><dt>Clinic</dt><dd>{{ appointment.clinic.name }}</dd></div>{% endif %}
             <div><dt>Status</dt><dd>{{ appointment.get_status_display }}</dd></div>
             <div class="detail-wide"><dt>Visit reason</dt><dd>{{ appointment.reason|linebreaksbr|default:"No reason provided." }}</dd></div>
         </dl>
-        {% if appointment.invoices.exists %}<div class="related-invoices"><h3>Related invoices</h3>{% for invoice in appointment.invoices.all %}<a href="{% url 'billing:invoice_detail' invoice.pk %}">Invoice #{{ invoice.pk }} · ${{ invoice.amount|floatformat:2 }}</a>{% endfor %}</div>{% endif %}
+        {% if not user.doctor_profile and related_invoices %}<div class="related-invoices"><h3>Related invoices</h3>{% for invoice in related_invoices %}<a href="{% url 'billing:invoice_detail' invoice.pk %}">Invoice #{{ invoice.pk }} · ${{ invoice.amount|floatformat:2 }}</a>{% endfor %}</div>{% endif %}
     </section>
 {% endblock %}

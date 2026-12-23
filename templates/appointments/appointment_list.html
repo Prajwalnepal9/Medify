@@ -4,7 +4,7 @@
 {% block content %}
     <div class="page-heading">
         <div><p class="eyebrow">Clinic schedule</p><h1>Appointments</h1><p class="muted">Review and manage patient visits.</p></div>
-        <a class="button" href="{% url 'appointments:appointment_create' %}"><span aria-hidden="true">＋</span> New appointment</a>
+        {% if not user.doctor_profile %}<a class="button" href="{% url 'appointments:appointment_create' %}"><span aria-hidden="true">＋</span> New appointment</a>{% endif %}
     </div>
     <section class="panel">
         <form class="toolbar" method="get">
@@ -26,14 +26,14 @@
                             <td>Dr. {{ appointment.doctor.full_name }}</td>
                             <td>{{ appointment.reason|default:"—"|truncatechars:45 }}</td>
                             <td><span class="status-badge status-{{ appointment.status }}">{{ appointment.get_status_display }}</span></td>
-                            <td class="table-action"><a href="{% url 'appointments:appointment_update' appointment.pk %}">Edit</a></td>
+                            <td class="table-action">{% if not user.patient_profile %}<a href="{% url 'appointments:appointment_update' appointment.pk %}">View / edit</a>{% endif %}</td>
                         </tr>
                     {% endfor %}
                 </tbody>
             </table></div>
             {% include "includes/pagination.html" %}
         {% else %}
-            <div class="empty-state"><span class="empty-icon" aria-hidden="true">▦</span><strong>No appointments found</strong><span>Create a visit to add it to the clinic schedule.</span><a class="button" href="{% url 'appointments:appointment_create' %}">Schedule appointment</a></div>
+            <div class="empty-state"><span class="empty-icon" aria-hidden="true">▦</span><strong>No appointments found</strong><span>{% if user.doctor_profile %}Your appointments will appear here.{% else %}Create a visit to add it to the clinic schedule.{% endif %}</span>{% if not user.doctor_profile %}<a class="button" href="{% url 'appointments:appointment_create' %}">Schedule appointment</a>{% endif %}</div>
         {% endif %}
     </section>
 {% endblock %}

@@ -3,8 +3,8 @@
 {% block page_title %}Patients{% endblock %}
 {% block content %}
     <div class="page-heading">
-        <div><p class="eyebrow">Care directory</p><h1>Patients</h1><p class="muted">Manage patient profiles and contact details.</p></div>
-        <a class="button" href="{% url 'patients:patient_create' %}"><span aria-hidden="true">＋</span> Add patient</a>
+        <div><p class="eyebrow">Care directory</p><h1>{% if user.patient_profile %}My patient profile{% else %}Patients{% endif %}</h1><p class="muted">{% if user.patient_profile %}View and update your contact details.{% else %}Manage patient profiles and contact details.{% endif %}</p></div>
+        {% if not user.doctor_profile and not user.patient_profile %}<a class="button" href="{% url 'patients:patient_create' %}"><span aria-hidden="true">＋</span> Add patient</a>{% endif %}
     </div>
     <section class="panel">
         <form class="toolbar" method="get">
@@ -21,14 +21,14 @@
                             <td><span class="table-primary-text">{{ patient.email|default:"—" }}</span><span class="table-secondary">{{ patient.phone }}</span></td>
                             <td>{{ patient.date_of_birth|date:"M j, Y"|default:"—" }}</td>
                             <td>{{ patient.get_gender_display|default:"—" }}</td>
-                            <td class="table-action"><a href="{% url 'patients:patient_update' patient.pk %}">Edit</a></td>
+                            <td class="table-action">{% if not user.doctor_profile %}<a href="{% url 'patients:patient_update' patient.pk %}">Edit</a>{% endif %}</td>
                         </tr>
                     {% endfor %}
                 </tbody>
             </table></div>
             {% include "includes/pagination.html" %}
         {% else %}
-            <div class="empty-state"><span class="empty-icon" aria-hidden="true">♙</span><strong>No patients found</strong><span>{% if request.GET.q %}Try another search or{% else %}Add your first patient to{% endif %} build your clinic directory.</span><a class="button" href="{% url 'patients:patient_create' %}">Add a patient</a></div>
+            <div class="empty-state"><span class="empty-icon" aria-hidden="true">♙</span><strong>No patients found</strong><span>{% if request.GET.q %}Try another search or{% else %}Patients appear here after they have an appointment with you.{% endif %}</span>{% if not user.doctor_profile and not user.patient_profile %}<a class="button" href="{% url 'patients:patient_create' %}">Add a patient</a>{% endif %}</div>
         {% endif %}
     </section>
 {% endblock %}

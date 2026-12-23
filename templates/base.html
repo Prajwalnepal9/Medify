@@ -20,18 +20,38 @@
                 <a href="{% url 'home' %}" class="{% if request.resolver_match.url_name == 'home' %}is-active{% endif %}">
                     <span class="nav-icon" aria-hidden="true">⌂</span> Dashboard
                 </a>
-                <a href="{% url 'patients:patient_list' %}" class="{% if request.resolver_match.namespace == 'patients' %}is-active{% endif %}">
-                    <span class="nav-icon" aria-hidden="true">♙</span> Patients
-                </a>
-                <a href="{% url 'doctors:doctor_list' %}" class="{% if request.resolver_match.namespace == 'doctors' %}is-active{% endif %}">
-                    <span class="nav-icon" aria-hidden="true">✚</span> Doctors
-                </a>
-                <a href="{% url 'appointments:appointment_list' %}" class="{% if request.resolver_match.namespace == 'appointments' %}is-active{% endif %}">
-                    <span class="nav-icon" aria-hidden="true">▦</span> Appointments
-                </a>
-                <a href="{% url 'billing:invoice_list' %}" class="{% if request.resolver_match.namespace == 'billing' %}is-active{% endif %}">
-                    <span class="nav-icon" aria-hidden="true">＄</span> Billing
-                </a>
+                {% if not user.doctor_profile or user.doctor_profile.is_active %}
+                    <a href="{% url 'patients:patient_list' %}" class="{% if request.resolver_match.namespace == 'patients' %}is-active{% endif %}">
+                        <span class="nav-icon" aria-hidden="true">♙</span> Patients
+                    </a>
+                {% endif %}
+                {% if user.doctor_profile %}
+                    {% if user.doctor_profile.is_active %}
+                    <a href="{% url 'doctors:doctor_detail' user.doctor_profile.pk %}" class="{% if request.resolver_match.namespace == 'doctors' and request.resolver_match.url_name != 'clinic_list' and request.resolver_match.url_name != 'clinic_create' and request.resolver_match.url_name != 'clinic_update' and request.resolver_match.url_name != 'clinic_delete' and request.resolver_match.url_name != 'availability_list' and request.resolver_match.url_name != 'availability_create' and request.resolver_match.url_name != 'availability_update' and request.resolver_match.url_name != 'availability_delete' %}is-active{% endif %}">
+                        <span class="nav-icon" aria-hidden="true">✚</span> My profile
+                    </a>
+                    <a href="{% url 'doctors:clinic_list' %}" class="{% if 'clinic_' in request.resolver_match.url_name %}is-active{% endif %}">
+                        <span class="nav-icon" aria-hidden="true">⌂</span> My clinics
+                    </a>
+                    <a href="{% url 'doctors:availability_list' %}" class="{% if 'availability_' in request.resolver_match.url_name %}is-active{% endif %}">
+                        <span class="nav-icon" aria-hidden="true">◷</span> Availability
+                    </a>
+                    {% endif %}
+                {% else %}
+                    <a href="{% url 'doctors:doctor_list' %}" class="{% if request.resolver_match.namespace == 'doctors' %}is-active{% endif %}">
+                        <span class="nav-icon" aria-hidden="true">✚</span> Doctors
+                    </a>
+                {% endif %}
+                {% if not user.doctor_profile or user.doctor_profile.is_active %}
+                    <a href="{% url 'appointments:appointment_list' %}" class="{% if request.resolver_match.namespace == 'appointments' %}is-active{% endif %}">
+                        <span class="nav-icon" aria-hidden="true">▦</span> Appointments
+                    </a>
+                {% endif %}
+                {% if not user.doctor_profile %}
+                    <a href="{% url 'billing:invoice_list' %}" class="{% if request.resolver_match.namespace == 'billing' %}is-active{% endif %}">
+                        <span class="nav-icon" aria-hidden="true">＄</span> Billing
+                    </a>
+                {% endif %}
             </nav>
             <div class="sidebar-footer">
                 <div class="help-card">

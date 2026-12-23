@@ -4,7 +4,7 @@
 {% block content %}
     <div class="page-heading">
         <div><p class="eyebrow">Patient profile</p><h1>{{ patient.full_name }}</h1><p class="muted">Patient record created {{ patient.created_at|date:"M j, Y" }}.</p></div>
-        <div class="heading-actions"><a class="button button-outline" href="{% url 'patients:patient_update' patient.pk %}">Edit profile</a><a class="button button-danger-outline" href="{% url 'patients:patient_delete' patient.pk %}">Delete</a></div>
+        {% if user.patient_profile %}<div class="heading-actions"><a class="button button-outline" href="{% url 'patients:patient_update' patient.pk %}">Edit profile</a></div>{% elif not user.doctor_profile %}<div class="heading-actions"><a class="button button-outline" href="{% url 'patients:patient_update' patient.pk %}">Edit profile</a><a class="button button-danger-outline" href="{% url 'patients:patient_delete' patient.pk %}">Delete</a></div>{% endif %}
     </div>
     <div class="detail-grid">
         <section class="panel detail-panel">
@@ -18,16 +18,14 @@
             </dl>
         </section>
         <section class="panel">
-            <div class="panel-heading"><div><p class="eyebrow">Care history</p><h2>Appointments</h2></div><a class="text-link" href="{% url 'appointments:appointment_create' %}">＋ Schedule</a></div>
-            {% with appointments=patient.appointments.all %}
-                {% if appointments %}
-                    <div class="simple-list">
-                        {% for appointment in appointments %}
-                            <a class="simple-list-item" href="{% url 'appointments:appointment_detail' appointment.pk %}"><span class="feed-copy"><strong>{{ appointment.scheduled_at|date:"M j, Y · g:i A" }}</strong><span>Dr. {{ appointment.doctor.full_name }}</span></span><span class="status-badge status-{{ appointment.status }}">{{ appointment.get_status_display }}</span></a>
-                        {% endfor %}
-                    </div>
-                {% else %}<div class="empty-inline">No appointments recorded for this patient.</div>{% endif %}
-            {% endwith %}
+            <div class="panel-heading"><div><p class="eyebrow">Care history</p><h2>Appointments</h2></div>{% if not user.doctor_profile and not user.patient_profile %}<a class="text-link" href="{% url 'appointments:appointment_create' %}">＋ Schedule</a>{% endif %}</div>
+            {% if appointments %}
+                <div class="simple-list">
+                    {% for appointment in appointments %}
+                        <a class="simple-list-item" href="{% url 'appointments:appointment_detail' appointment.pk %}"><span class="feed-copy"><strong>{{ appointment.scheduled_at|date:"M j, Y · g:i A" }}</strong><span>Dr. {{ appointment.doctor.full_name }}</span></span><span class="status-badge status-{{ appointment.status }}">{{ appointment.get_status_display }}</span></a>
+                    {% endfor %}
+                </div>
+            {% else %}<div class="empty-inline">No appointments recorded for this patient.</div>{% endif %}
         </section>
     </div>
 {% endblock %}

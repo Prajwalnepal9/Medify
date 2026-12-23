@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Application pending | Medify{% endblock %}
+{% block page_title %}Doctor application{% endblock %}
+{% block content %}
+    <section class="panel">
+        <p class="eyebrow">License review</p>
+        <h1>Application pending approval</h1>
+        <p class="muted">Thanks, Dr. {{ doctor.full_name }}. Your license is awaiting administrator review. Your doctor workspace will become available after approval.</p>
+        <dl class="detail-list">
+            <div><dt>Specialty</dt><dd>{{ doctor.specialty }}</dd></div>
+            <div><dt>License number</dt><dd>{{ doctor.license_number }}</dd></div>
+        </dl>
+    </section>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Create account | Medify{% endblock %}
+{% block page_title %}Create account{% endblock %}
+{% block content %}
+    <section class="panel auth-form-panel">
+        <p class="eyebrow">Get started</p>
+        <h1>Choose your account type</h1>
+        <p class="muted">Patients and doctors have separate registration forms and workspaces.</p>
+        <div class="simple-list">
+            <a class="simple-list-item" href="{% url 'patient_signup' %}">
+                <span class="feed-copy"><strong>Register as a patient</strong><span>View your appointments and invoices.</span></span>
+                <span aria-hidden="true">→</span>
+            </a>
+            <a class="simple-list-item" href="{% url 'doctor_signup' %}">
+                <span class="feed-copy"><strong>Register as a doctor</strong><span>Submit your license, clinic, and weekly availability for review.</span></span>
+                <span aria-hidden="true">→</span>
+            </a>
+        </div>
+        <p class="auth-form-footer">Already have an account? <a href="{% url 'login' %}">Sign in</a></p>
+    </section>
+{% endblock %}

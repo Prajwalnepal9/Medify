@@ -12,7 +12,7 @@ python manage.py migrate
 python manage.py runserver
 ```
 
-Open `http://127.0.0.1:8000/`, create an account, and sign in. The account is used to access the clinic dashboard and management pages.
+Open `http://127.0.0.1:8000/`, choose Patient or Doctor registration, and sign in through the shared login page.
 
 ## Clinic workspace
 
@@ -20,6 +20,16 @@ Open `http://127.0.0.1:8000/`, create an account, and sign in. The account is us
 - Searchable patient and doctor directories
 - Appointment scheduling and status tracking
 - Invoice creation, status tracking, and patient association
+- Doctor self-registration with license review, clinic locations, and weekly availability
 - Django admin at `/manage/` (`/accounts/login/admin` redirects there)
 
 Password reset messages are printed to the development console email backend.
+
+The signup chooser at `/accounts/signup/` links to separate patient and doctor
+registration pages at `/accounts/patient-signup/` and
+`/accounts/doctor-signup/`. Both account types use the same login page. Doctor
+applicants submit a license, specialty, clinic, and initial weekly hours; an
+administrator must activate the profile after verifying the license. Approved
+doctors manage their own clinics and availability and see only their assigned
+patients and appointments. Patient accounts can see only their own appointments
+and invoices.

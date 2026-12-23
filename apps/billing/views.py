@@ -3,13 +3,18 @@ from django.db.models import Q
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, DetailView, ListView, UpdateView
 
-from apps.common import CrudDeleteView, CrudSuccessMixin
+from apps.common import (
+    ClinicStaffRequiredMixin,
+    CrudDeleteView,
+    CrudSuccessMixin,
+    DoctorAccountRestrictedMixin,
+)
 
 from .forms import InvoiceForm
 from .models import Invoice
 
 
-class InvoiceListView(LoginRequiredMixin, ListView):
+class InvoiceListView(DoctorAccountRestrictedMixin, LoginRequiredMixin, ListView):
     model = Invoice
     template_name = "billing/invoice_list.html"
     context_object_name = "invoices"
@@ -17,6 +22,9 @@ class InvoiceListView(LoginRequiredMixin, ListView):
 
     def get_queryset(self):
         queryset = super().get_queryset().select_related("patient", "appointment")
+        patient = getattr(self.request.user, "patient_profile", None)
+        if patient:
+            queryset = queryset.filter(patient=patient)
         query = self.request.GET.get("q", "").strip()
         status = self.request.GET.get("status", "").strip()
         if query:
@@ -28,16 +36,25 @@ class InvoiceListView(LoginRequiredMixin, ListView):
         return queryset
 
 
-class InvoiceDetailView(LoginRequiredMixin, DetailView):
+class InvoiceDetailView(DoctorAccountRestrictedMixin, LoginRequiredMixin, DetailView):
     model = Invoice
     template_name = "billing/invoice_detail.html"
     context_object_name = "invoice"
 
     def get_queryset(self):
-        return super().get_queryset().select_related("patient", "appointment")
+        queryset = super().get_queryset().select_related("patient", "appointment")
+        patient = getattr(self.request.user, "patient_profile", None)
+        if patient:
+            queryset = queryset.filter(patient=patient)
+        return queryset
 
 
-class InvoiceCreateView(CrudSuccessMixin, LoginRequiredMixin, CreateView):
+class InvoiceCreateView(
+    ClinicStaffRequiredMixin,
+    CrudSuccessMixin,
+    LoginRequiredMixin,
+    CreateView,
+):
     model = Invoice
     form_class = InvoiceForm
     template_name = "billing/invoice_form.html"
@@ -45,7 +62,12 @@ class InvoiceCreateView(CrudSuccessMixin, LoginRequiredMixin, CreateView):
     create_message = "Invoice created successfully."
 
 
-class InvoiceUpdateView(CrudSuccessMixin, LoginRequiredMixin, UpdateView):
+class InvoiceUpdateView(
+    ClinicStaffRequiredMixin,
+    CrudSuccessMixin,
+    LoginRequiredMixin,
+    UpdateView,
+):
     model = Invoice
     form_class = InvoiceForm
     template_name = "billing/invoice_form.html"
@@ -53,7 +75,7 @@ class InvoiceUpdateView(CrudSuccessMixin, LoginRequiredMixin, UpdateView):
     update_message = "Invoice updated successfully."
 
 
-class InvoiceDeleteView(CrudDeleteView):
+class InvoiceDeleteView(ClinicStaffRequiredMixin, CrudDeleteView):
     model = Invoice
     template_name = "billing/invoice_confirm_delete.html"
     success_url = reverse_lazy("billing:invoice_list")
