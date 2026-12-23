@@ -23,6 +23,7 @@ class AuthenticationTests(TestCase):
         self.assertEqual(user.email, 'patient@example.com')
         self.assertTrue(user.check_password('StrongPassphrase!459'))
         self.assertNotEqual(user.password, 'StrongPassphrase!459')
+        self.assertTrue(user.password.startswith('bcrypt_sha256$'))
         self.assertEqual(user.patient_profile.full_name, 'New Patient')
 
     def test_signup_rejects_duplicate_email_case_insensitively(self):
@@ -47,6 +48,40 @@ class AuthenticationTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertFalse(User.objects.filter(username='anotherpatient').exists())
+
+    def test_numeric_only_password_is_rejected_for_patient_and_doctor_signup(self):
+        registration_data = {
+            'email': 'new@example.com',
+            'password1': '12345678',
+            'password2': '12345678',
+            'full_name': 'New Account',
+            'phone': '555-0190',
+        }
+        patient_data = {
+            **registration_data,
+            'username': 'numericpatient',
+        }
+        doctor_data = {
+            **registration_data,
+            'username': 'numericdoctor',
+            'specialty': 'Family medicine',
+            'license_number': 'LIC-NUMERIC-01',
+            'clinic_name': 'North Clinic',
+            'clinic_address': '10 Main Street',
+            'weekday': '0',
+            'start_time': '09:00',
+            'end_time': '17:00',
+            'available_from': '2030-01-01',
+        }
+
+        for route, data in (
+            ('patient_signup', patient_data),
+            ('doctor_signup', doctor_data),
+        ):
+            with self.subTest(route=route):
+                response = self.client.post(reverse(route), data)
+                self.assertContains(response, 'This password is entirely numeric.')
+                self.assertFalse(User.objects.filter(username=data['username']).exists())
 
     def test_login_protects_home_and_logout_clears_session(self):
         User.objects.create_user(

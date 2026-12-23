@@ -91,6 +91,7 @@ class DoctorRegistrationTests(TestCase):
         self.assertFalse(doctor.is_active)
         self.assertEqual(doctor.license_number, "LIC-NEW-123")
         self.assertTrue(user.check_password("UniqueStrongPhrase!987"))
+        self.assertTrue(user.password.startswith("bcrypt_sha256$"))
         clinic = doctor.clinics.get(name="North Clinic")
         availability = doctor.availability.get(clinic=clinic)
         self.assertEqual(availability.weekday, 0)

@@ -24,6 +24,8 @@ Open `http://127.0.0.1:8000/`, choose Patient or Doctor registration, and sign i
 - Django admin at `/manage/` (`/accounts/login/admin` redirects there)
 
 Password reset messages are printed to the development console email backend.
+Account passwords are stored with Django's BCrypt-SHA256 hasher; password
+validation rejects passwords that are numeric-only.
 
 The signup chooser at `/accounts/signup/` links to separate patient and doctor
 registration pages at `/accounts/patient-signup/` and
