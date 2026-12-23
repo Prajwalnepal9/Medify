@@ -1,7 +1,9 @@
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import Q
 from django.urls import reverse_lazy
-from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
+from django.views.generic import CreateView, DetailView, ListView, UpdateView
+
+from apps.common import CrudDeleteView, CrudSuccessMixin
 
 from .forms import InvoiceForm
 from .models import Invoice
@@ -35,21 +37,24 @@ class InvoiceDetailView(LoginRequiredMixin, DetailView):
         return super().get_queryset().select_related("patient", "appointment")
 
 
-class InvoiceCreateView(LoginRequiredMixin, CreateView):
+class InvoiceCreateView(CrudSuccessMixin, LoginRequiredMixin, CreateView):
     model = Invoice
     form_class = InvoiceForm
     template_name = "billing/invoice_form.html"
     success_url = reverse_lazy("billing:invoice_list")
+    create_message = "Invoice created successfully."
 
 
-class InvoiceUpdateView(LoginRequiredMixin, UpdateView):
+class InvoiceUpdateView(CrudSuccessMixin, LoginRequiredMixin, UpdateView):
     model = Invoice
     form_class = InvoiceForm
     template_name = "billing/invoice_form.html"
     success_url = reverse_lazy("billing:invoice_list")
+    update_message = "Invoice updated successfully."
 
 
-class InvoiceDeleteView(LoginRequiredMixin, DeleteView):
+class InvoiceDeleteView(CrudDeleteView):
     model = Invoice
     template_name = "billing/invoice_confirm_delete.html"
     success_url = reverse_lazy("billing:invoice_list")
+    delete_message = "Invoice deleted successfully."

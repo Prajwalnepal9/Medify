@@ -3,7 +3,7 @@ from django.db.models import Q
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, DetailView, ListView, UpdateView
 
-from apps.common import ProtectedDeleteView
+from apps.common import CrudSuccessMixin, ProtectedDeleteView
 from .forms import PatientForm
 from .models import Patient
 
@@ -32,18 +32,20 @@ class PatientDetailView(LoginRequiredMixin, DetailView):
     context_object_name = "patient"
 
 
-class PatientCreateView(LoginRequiredMixin, CreateView):
+class PatientCreateView(CrudSuccessMixin, LoginRequiredMixin, CreateView):
     model = Patient
     form_class = PatientForm
     template_name = "patients/patient_form.html"
     success_url = reverse_lazy("patients:patient_list")
+    create_message = "Patient created successfully."
 
 
-class PatientUpdateView(LoginRequiredMixin, UpdateView):
+class PatientUpdateView(CrudSuccessMixin, LoginRequiredMixin, UpdateView):
     model = Patient
     form_class = PatientForm
     template_name = "patients/patient_form.html"
     success_url = reverse_lazy("patients:patient_list")
+    update_message = "Patient updated successfully."
 
 
 class PatientDeleteView(ProtectedDeleteView):
@@ -51,3 +53,4 @@ class PatientDeleteView(ProtectedDeleteView):
     template_name = "patients/patient_confirm_delete.html"
     success_url = reverse_lazy("patients:patient_list")
     protected_message = "This patient has appointments or invoices and cannot be deleted."
+    delete_message = "Patient deleted successfully."

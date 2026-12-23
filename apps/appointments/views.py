@@ -1,7 +1,9 @@
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db.models import Q
 from django.urls import reverse_lazy
-from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
+from django.views.generic import CreateView, DetailView, ListView, UpdateView
+
+from apps.common import CrudDeleteView, CrudSuccessMixin
 
 from .forms import AppointmentForm
 from .models import Appointment
@@ -37,21 +39,24 @@ class AppointmentDetailView(LoginRequiredMixin, DetailView):
         return super().get_queryset().select_related("patient", "doctor")
 
 
-class AppointmentCreateView(LoginRequiredMixin, CreateView):
+class AppointmentCreateView(CrudSuccessMixin, LoginRequiredMixin, CreateView):
     model = Appointment
     form_class = AppointmentForm
     template_name = "appointments/appointment_form.html"
     success_url = reverse_lazy("appointments:appointment_list")
+    create_message = "Appointment created successfully."
 
 
-class AppointmentUpdateView(LoginRequiredMixin, UpdateView):
+class AppointmentUpdateView(CrudSuccessMixin, LoginRequiredMixin, UpdateView):
     model = Appointment
     form_class = AppointmentForm
     template_name = "appointments/appointment_form.html"
     success_url = reverse_lazy("appointments:appointment_list")
+    update_message = "Appointment updated successfully."
 
 
-class AppointmentDeleteView(LoginRequiredMixin, DeleteView):
+class AppointmentDeleteView(CrudDeleteView):
     model = Appointment
     template_name = "appointments/appointment_confirm_delete.html"
     success_url = reverse_lazy("appointments:appointment_list")
+    delete_message = "Appointment deleted successfully."

@@ -41,9 +41,13 @@ class InvoiceForm(forms.ModelForm):
         cleaned_data = super().clean()
         patient = cleaned_data.get("patient")
         appointment = cleaned_data.get("appointment")
+        issued_on = cleaned_data.get("issued_on")
+        due_date = cleaned_data.get("due_date")
         if appointment and patient and appointment.patient_id != patient.id:
             self.add_error(
                 "appointment",
                 "Choose an appointment belonging to the selected patient.",
             )
+        if issued_on and due_date and due_date < issued_on:
+            self.add_error("due_date", "The due date cannot be before the issue date.")
         return cleaned_data

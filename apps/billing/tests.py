@@ -102,3 +102,20 @@ class InvoiceViewsTests(TestCase):
         )
         self.assertEqual(response.status_code, 200)
         self.assertFalse(Invoice.objects.exists())
+
+    def test_invoice_due_date_cannot_precede_issue_date(self):
+        response = self.client.post(
+            reverse("billing:invoice_create"),
+            {
+                "patient": self.patient.pk,
+                "appointment": "",
+                "amount": "125.50",
+                "status": "unpaid",
+                "issued_on": "2030-04-30",
+                "due_date": "2030-04-01",
+                "notes": "",
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "cannot be before")
+        self.assertFalse(Invoice.objects.exists())
