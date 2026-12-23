@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Billing | Medify{% endblock %}
+{% block page_title %}Billing{% endblock %}
+{% block content %}
+    <div class="page-heading">
+        <div><p class="eyebrow">Clinic finance</p><h1>Invoices</h1><p class="muted">Create and track patient billing.</p></div>
+        <a class="button" href="{% url 'billing:invoice_create' %}"><span aria-hidden="true">＋</span> Create invoice</a>
+    </div>
+    <section class="panel">
+        <form class="toolbar" method="get">
+            <label class="search-box"><span aria-hidden="true">⌕</span><input type="search" name="q" value="{{ request.GET.q }}" placeholder="Search patients or invoice notes"></label>
+            <select name="status" aria-label="Filter by status">
+                <option value="">All statuses</option>
+                {% for value, label in view.model.STATUS_CHOICES %}<option value="{{ value }}" {% if request.GET.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+            <button class="button button-outline" type="submit">Filter</button>
+        </form>
+        {% if invoices %}
+            <div class="table-wrap"><table>
+                <thead><tr><th>Invoice</th><th>Patient</th><th>Issued</th><th>Due date</th><th>Amount</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead>
+                <tbody>
+                    {% for invoice in invoices %}
+                        <tr>
+                            <td><a class="table-primary-text" href="{% url 'billing:invoice_detail' invoice.pk %}">#{{ invoice.pk }}</a></td>
+                            <td><a class="table-primary-text" href="{% url 'patients:patient_detail' invoice.patient.pk %}">{{ invoice.patient.full_name }}</a></td>
+                            <td>{{ invoice.issued_on|date:"M j, Y" }}</td>
+                            <td>{{ invoice.due_date|date:"M j, Y"|default:"—" }}</td>
+                            <td class="amount-cell">${{ invoice.amount|floatformat:2 }}</td>
+                            <td><span class="status-badge status-{{ invoice.status }}">{{ invoice.get_status_display }}</span></td>
+                            <td class="table-action"><a href="{% url 'billing:invoice_update' invoice.pk %}">Edit</a></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table></div>
+            {% include "includes/pagination.html" %}
+        {% else %}
+            <div class="empty-state"><span class="empty-icon" aria-hidden="true">＄</span><strong>No invoices found</strong><span>Create an invoice to track a patient’s billing.</span><a class="button" href="{% url 'billing:invoice_create' %}">Create invoice</a></div>
+        {% endif %}
+    </section>
+{% endblock %}

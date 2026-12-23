@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{% if object %}Edit invoice{% else %}Create invoice{% endif %} | Medify{% endblock %}
+{% block page_title %}Billing{% endblock %}
+{% block content %}
+    <div class="page-heading"><div><p class="eyebrow">Clinic finance</p><h1>{% if object %}Edit invoice{% else %}Create an invoice{% endif %}</h1><p class="muted">Record charges and payment status for a patient.</p></div></div>
+    <section class="panel form-panel">
+        {% if not form.fields.patient.queryset.exists %}
+            <div class="notice-box">Add a patient before creating an invoice. <a href="{% url 'patients:patient_create' %}">Add a patient</a></div>
+        {% endif %}
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+            <div class="form-grid">
+                {% for field in form %}
+                    <div class="form-field {% if field.name == 'notes' %}field-wide{% endif %}">
+                        {{ field.label_tag }}{{ field }}
+                        {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+                        {% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+                    </div>
+                {% endfor %}
+            </div>
+            <div class="form-actions"><a class="button button-outline" href="{% url 'billing:invoice_list' %}">Cancel</a><button class="button" type="submit">Save invoice</button></div>
+        </form>
+    </section>
+{% endblock %}

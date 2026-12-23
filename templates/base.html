@@ -1,0 +1,92 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Medify{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/base.css' %}">
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="app-page">
+    <div class="app-layout">
+        <aside class="sidebar" id="app-sidebar">
+            <a class="sidebar-brand" href="{% url 'home' %}">
+                <span class="sidebar-brand-mark" aria-hidden="true">+</span>
+                <span>Medify</span>
+            </a>
+            <p class="nav-caption">Workspace</p>
+            <nav class="side-nav" aria-label="Main navigation">
+                <a href="{% url 'home' %}" class="{% if request.resolver_match.url_name == 'home' %}is-active{% endif %}">
+                    <span class="nav-icon" aria-hidden="true">⌂</span> Dashboard
+                </a>
+                <a href="{% url 'patients:patient_list' %}" class="{% if request.resolver_match.namespace == 'patients' %}is-active{% endif %}">
+                    <span class="nav-icon" aria-hidden="true">♙</span> Patients
+                </a>
+                <a href="{% url 'doctors:doctor_list' %}" class="{% if request.resolver_match.namespace == 'doctors' %}is-active{% endif %}">
+                    <span class="nav-icon" aria-hidden="true">✚</span> Doctors
+                </a>
+                <a href="{% url 'appointments:appointment_list' %}" class="{% if request.resolver_match.namespace == 'appointments' %}is-active{% endif %}">
+                    <span class="nav-icon" aria-hidden="true">▦</span> Appointments
+                </a>
+                <a href="{% url 'billing:invoice_list' %}" class="{% if request.resolver_match.namespace == 'billing' %}is-active{% endif %}">
+                    <span class="nav-icon" aria-hidden="true">＄</span> Billing
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="help-card">
+                    <span class="help-mark">?</span>
+                    <div><strong>Need help?</strong><span>Your clinic workspace</span></div>
+                </div>
+                {% if user.is_authenticated %}
+                    <form method="post" action="{% url 'logout' %}">
+                        {% csrf_token %}
+                        <button class="sidebar-logout" type="submit"><span aria-hidden="true">↪</span> Sign out</button>
+                    </form>
+                {% endif %}
+            </div>
+        </aside>
+        <button class="sidebar-backdrop" type="button" aria-label="Close navigation" data-menu-close></button>
+
+        <div class="app-main">
+            <header class="topbar">
+                <button class="menu-toggle" type="button" aria-label="Open navigation" aria-controls="app-sidebar" aria-expanded="false" data-menu-toggle>
+                    <span></span><span></span><span></span>
+                </button>
+                <div class="topbar-context">
+                    <span class="topbar-overline">MEDIFY CLINIC</span>
+                    <span class="topbar-title">{% block page_title %}Care workspace{% endblock %}</span>
+                </div>
+                {% if user.is_authenticated %}
+                    <div class="user-menu">
+                        <span class="user-avatar" aria-hidden="true">{{ user.username|first|upper }}</span>
+                        <span class="user-name">{{ user.username }}</span>
+                    </div>
+                {% else %}
+                    <div class="topbar-auth">
+                        <a href="{% url 'login' %}">Sign in</a>
+                        <a class="button button-small" href="{% url 'signup' %}">Register</a>
+                    </div>
+                {% endif %}
+            </header>
+
+            <main class="page-content">
+                {% if messages %}
+                    <div class="messages" aria-live="polite">
+                        {% for message in messages %}
+                            <div class="message message-{{ message.tags|default:'info' }}" role="status" data-message>
+                                <span>{{ message }}</span>
+                                <button type="button" aria-label="Dismiss message" data-dismiss-message>×</button>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+                {% block content %}{% endblock %}
+            </main>
+            <footer class="app-footer"><span>Medify clinic management</span><span>Care, connected.</span></footer>
+        </div>
+    </div>
+    <script src="{% static 'js/main.js' %}" defer></script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

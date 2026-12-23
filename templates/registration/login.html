@@ -1,0 +1,100 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Login | Medify</title>
+    <link rel="stylesheet" href="{% static 'css/base.css' %}">
+</head>
+<body class="auth-page">
+    <main class="auth-shell">
+        <section class="auth-brand" aria-label="Medify introduction">
+            <a class="brand" href="{% url 'home' %}" aria-label="Medify home">
+                <span class="brand-mark" aria-hidden="true"><span class="brand-plus">+</span></span>
+                <span>Medify</span>
+            </a>
+
+            <div class="brand-content">
+                <span class="eyebrow">Healthcare made simple</span>
+                <h1>Welcome back to<br>better care.</h1>
+                <p>Manage appointments, records and patient care from one secure place.</p>
+            </div>
+
+            <div class="care-card" aria-hidden="true">
+                <div class="doctor-avatar">M</div>
+                <div>
+                    <strong>Dr. Maya Sharma</strong>
+                    <span>Next appointment in 15 min</span>
+                </div>
+                <div class="status-dot"></div>
+            </div>
+        </section>
+
+        <section class="auth-panel">
+            <div class="login-card">
+                <div class="mobile-brand">
+                    <span class="brand-mark" aria-hidden="true"><span class="brand-plus">+</span></span>
+                    <span>Medify</span>
+                </div>
+
+                <p class="auth-kicker">Patient portal</p>
+                <h2>Sign in to your account</h2>
+                <p class="auth-subtitle">Enter your details to continue to Medify.</p>
+
+                {% if form.errors %}
+                    <div class="form-error" role="alert">
+                        Your username or password is incorrect. Please try again.
+                    </div>
+                {% endif %}
+
+                <form method="post" action="{% url 'login' %}">
+                    {% csrf_token %}
+                    {% if next %}
+                        <input type="hidden" name="next" value="{{ next }}">
+                    {% endif %}
+
+                    <div class="field">
+                        <label for="id_username">Username</label>
+                        <div class="input-wrap">
+                            <span class="input-icon" aria-hidden="true">@</span>
+                            <input type="text" name="username" id="id_username"
+                                   value="{{ form.username.value|default:'' }}"
+                                   placeholder="Enter your username"
+                                   autocomplete="username" required autofocus>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="id_password">Password</label>
+                        <div class="input-wrap">
+                            <span class="input-icon lock-icon" aria-hidden="true"></span>
+                            <input type="password" name="password" id="id_password"
+                                   placeholder="Enter your password"
+                                   autocomplete="current-password" required>
+                        </div>
+                    </div>
+
+                    <div class="form-options">
+                        <label class="remember">
+                            <input type="checkbox" name="remember">
+                            <span>Remember me</span>
+                        </label>
+                        <a class="forgot-link" href="{% url 'password_reset' %}">Forgot password?</a>
+                    </div>
+
+                    <button class="primary-button" type="submit">
+                        Sign in
+                        <span aria-hidden="true">→</span>
+                    </button>
+                </form>
+
+                <p class="register-text">
+                    New to Medify?
+                    <a href="{% url 'signup' %}">Register now</a>
+                </p>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

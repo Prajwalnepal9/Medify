@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Doctors | Medify{% endblock %}
+{% block page_title %}Care team{% endblock %}
+{% block content %}
+    <div class="page-heading">
+        <div><p class="eyebrow">Care team</p><h1>Doctors</h1><p class="muted">Manage provider profiles and availability.</p></div>
+        <a class="button" href="{% url 'doctors:doctor_create' %}"><span aria-hidden="true">＋</span> Add doctor</a>
+    </div>
+    <section class="panel">
+        <form class="toolbar" method="get">
+            <label class="search-box"><span aria-hidden="true">⌕</span><input type="search" name="q" value="{{ request.GET.q }}" placeholder="Search doctors or specialties"></label>
+            <button class="button button-outline" type="submit">Search</button>
+        </form>
+        {% if doctors %}
+            <div class="table-wrap"><table>
+                <thead><tr><th>Doctor</th><th>Specialty</th><th>Contact</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead>
+                <tbody>
+                    {% for doctor in doctors %}
+                        <tr>
+                            <td><a class="table-primary" href="{% url 'doctors:doctor_detail' doctor.pk %}"><span class="table-avatar avatar-blue">{{ doctor.full_name|first|upper }}</span><span>{{ doctor.full_name }}</span></a></td>
+                            <td>{{ doctor.specialty }}</td>
+                            <td><span class="table-primary-text">{{ doctor.email|default:"—" }}</span><span class="table-secondary">{{ doctor.phone|default:"No phone added" }}</span></td>
+                            <td><span class="status-badge {% if doctor.is_active %}status-active{% else %}status-inactive{% endif %}">{% if doctor.is_active %}Active{% else %}Inactive{% endif %}</span></td>
+                            <td class="table-action"><a href="{% url 'doctors:doctor_update' doctor.pk %}">Edit</a></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table></div>
+            {% include "includes/pagination.html" %}
+        {% else %}
+            <div class="empty-state"><span class="empty-icon" aria-hidden="true">✚</span><strong>No doctors found</strong><span>Add a doctor to your clinic’s care team.</span><a class="button" href="{% url 'doctors:doctor_create' %}">Add a doctor</a></div>
+        {% endif %}
+    </section>
+{% endblock %}

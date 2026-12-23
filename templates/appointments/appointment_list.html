@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Appointments | Medify{% endblock %}
+{% block page_title %}Appointments{% endblock %}
+{% block content %}
+    <div class="page-heading">
+        <div><p class="eyebrow">Clinic schedule</p><h1>Appointments</h1><p class="muted">Review and manage patient visits.</p></div>
+        <a class="button" href="{% url 'appointments:appointment_create' %}"><span aria-hidden="true">＋</span> New appointment</a>
+    </div>
+    <section class="panel">
+        <form class="toolbar" method="get">
+            <label class="search-box"><span aria-hidden="true">⌕</span><input type="search" name="q" value="{{ request.GET.q }}" placeholder="Search patients, doctors or visit reason"></label>
+            <select name="status" aria-label="Filter by status">
+                <option value="">All statuses</option>
+                {% for value, label in view.model.STATUS_CHOICES %}<option value="{{ value }}" {% if request.GET.status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+            <button class="button button-outline" type="submit">Filter</button>
+        </form>
+        {% if appointments %}
+            <div class="table-wrap"><table>
+                <thead><tr><th>Date &amp; time</th><th>Patient</th><th>Doctor</th><th>Reason</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead>
+                <tbody>
+                    {% for appointment in appointments %}
+                        <tr>
+                            <td><a class="table-primary-text" href="{% url 'appointments:appointment_detail' appointment.pk %}">{{ appointment.scheduled_at|date:"M j, Y" }}</a><span class="table-secondary">{{ appointment.scheduled_at|date:"g:i A" }}</span></td>
+                            <td>{{ appointment.patient.full_name }}</td>
+                            <td>Dr. {{ appointment.doctor.full_name }}</td>
+                            <td>{{ appointment.reason|default:"—"|truncatechars:45 }}</td>
+                            <td><span class="status-badge status-{{ appointment.status }}">{{ appointment.get_status_display }}</span></td>
+                            <td class="table-action"><a href="{% url 'appointments:appointment_update' appointment.pk %}">Edit</a></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table></div>
+            {% include "includes/pagination.html" %}
+        {% else %}
+            <div class="empty-state"><span class="empty-icon" aria-hidden="true">▦</span><strong>No appointments found</strong><span>Create a visit to add it to the clinic schedule.</span><a class="button" href="{% url 'appointments:appointment_create' %}">Schedule appointment</a></div>
+        {% endif %}
+    </section>
+{% endblock %}

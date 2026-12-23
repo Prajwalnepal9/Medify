@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{% if object %}Edit patient{% else %}Add patient{% endif %} | Medify{% endblock %}
+{% block page_title %}Patient details{% endblock %}
+{% block content %}
+    <div class="page-heading">
+        <div><p class="eyebrow">Patient directory</p><h1>{% if object %}Edit patient{% else %}Add a patient{% endif %}</h1><p class="muted">Keep patient information accurate and up to date.</p></div>
+    </div>
+    <section class="panel form-panel">
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+            <div class="form-grid">
+                {% for field in form %}
+                    <div class="form-field {% if field.name == 'address' %}field-wide{% endif %}">
+                        {{ field.label_tag }}
+                        {{ field }}
+                        {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+                        {% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+                    </div>
+                {% endfor %}
+            </div>
+            <div class="form-actions"><a class="button button-outline" href="{% url 'patients:patient_list' %}">Cancel</a><button class="button" type="submit">Save patient</button></div>
+        </form>
+    </section>
+{% endblock %}

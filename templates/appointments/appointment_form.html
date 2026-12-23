@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{% if object %}Edit appointment{% else %}New appointment{% endif %} | Medify{% endblock %}
+{% block page_title %}Appointments{% endblock %}
+{% block content %}
+    <div class="page-heading"><div><p class="eyebrow">Clinic schedule</p><h1>{% if object %}Edit appointment{% else %}Schedule an appointment{% endif %}</h1><p class="muted">Choose a patient, provider and visit time.</p></div></div>
+    <section class="panel form-panel">
+        {% if not form.fields.patient.queryset.exists or not form.fields.doctor.queryset.exists %}
+            <div class="notice-box">Appointments need at least one patient and one active doctor. <a href="{% url 'patients:patient_create' %}">Add a patient</a> or <a href="{% url 'doctors:doctor_create' %}">add a doctor</a> first.</div>
+        {% endif %}
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+            <div class="form-grid">
+                {% for field in form %}
+                    <div class="form-field {% if field.name == 'reason' %}field-wide{% endif %}">
+                        {{ field.label_tag }}{{ field }}
+                        {% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+                    </div>
+                {% endfor %}
+            </div>
+            <div class="form-actions"><a class="button button-outline" href="{% url 'appointments:appointment_list' %}">Cancel</a><button class="button" type="submit">Save appointment</button></div>
+        </form>
+    </section>
+{% endblock %}

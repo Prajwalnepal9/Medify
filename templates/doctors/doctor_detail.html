@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ doctor.full_name }} | Medify{% endblock %}
+{% block page_title %}Doctor profile{% endblock %}
+{% block content %}
+    <div class="page-heading">
+        <div><p class="eyebrow">Provider profile</p><h1>{{ doctor.full_name }}</h1><p class="muted">{{ doctor.specialty }}</p></div>
+        <div class="heading-actions"><a class="button button-outline" href="{% url 'doctors:doctor_update' doctor.pk %}">Edit profile</a><a class="button button-danger-outline" href="{% url 'doctors:doctor_delete' doctor.pk %}">Delete</a></div>
+    </div>
+    <div class="detail-grid">
+        <section class="panel detail-panel">
+            <div class="panel-heading"><div><p class="eyebrow">Provider information</p><h2>Contact details</h2></div><span class="status-badge {% if doctor.is_active %}status-active{% else %}status-inactive{% endif %}">{% if doctor.is_active %}Active{% else %}Inactive{% endif %}</span></div>
+            <dl class="detail-list">
+                <div><dt>Specialty</dt><dd>{{ doctor.specialty }}</dd></div>
+                <div><dt>Email</dt><dd>{% if doctor.email %}<a href="mailto:{{ doctor.email }}">{{ doctor.email }}</a>{% else %}—{% endif %}</dd></div>
+                <div><dt>Phone</dt><dd>{% if doctor.phone %}<a href="tel:{{ doctor.phone }}">{{ doctor.phone }}</a>{% else %}—{% endif %}</dd></div>
+                <div><dt>License number</dt><dd>{{ doctor.license_number|default:"—" }}</dd></div>
+            </dl>
+        </section>
+        <section class="panel">
+            <div class="panel-heading"><div><p class="eyebrow">Schedule</p><h2>Appointments</h2></div><a class="text-link" href="{% url 'appointments:appointment_create' %}">＋ Schedule</a></div>
+            {% with appointments=doctor.appointments.all %}
+                {% if appointments %}
+                    <div class="simple-list">
+                        {% for appointment in appointments %}
+                            <a class="simple-list-item" href="{% url 'appointments:appointment_detail' appointment.pk %}"><span class="feed-copy"><strong>{{ appointment.scheduled_at|date:"M j, Y · g:i A" }}</strong><span>{{ appointment.patient.full_name }}</span></span><span class="status-badge status-{{ appointment.status }}">{{ appointment.get_status_display }}</span></a>
+                        {% endfor %}
+                    </div>
+                {% else %}<div class="empty-inline">No appointments are scheduled with this doctor.</div>{% endif %}
+            {% endwith %}
+        </section>
+    </div>
+{% endblock %}

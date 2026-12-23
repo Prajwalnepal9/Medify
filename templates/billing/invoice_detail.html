@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Invoice #{{ invoice.pk }} | Medify{% endblock %}
+{% block page_title %}Invoice details{% endblock %}
+{% block content %}
+    <div class="page-heading">
+        <div><p class="eyebrow">Clinic finance</p><h1>Invoice #{{ invoice.pk }}</h1><p class="muted">Issued {{ invoice.issued_on|date:"F j, Y" }}</p></div>
+        <div class="heading-actions"><a class="button button-outline" href="{% url 'billing:invoice_update' invoice.pk %}">Edit invoice</a><a class="button button-danger-outline" href="{% url 'billing:invoice_delete' invoice.pk %}">Delete</a></div>
+    </div>
+    <section class="panel detail-panel invoice-detail-card">
+        <div class="panel-heading"><div><p class="eyebrow">Payment summary</p><h2>${{ invoice.amount|floatformat:2 }}</h2></div><span class="status-badge status-{{ invoice.status }}">{{ invoice.get_status_display }}</span></div>
+        <dl class="detail-list">
+            <div><dt>Patient</dt><dd><a href="{% url 'patients:patient_detail' invoice.patient.pk %}">{{ invoice.patient.full_name }}</a></dd></div>
+            <div><dt>Appointment</dt><dd>{% if invoice.appointment %}<a href="{% url 'appointments:appointment_detail' invoice.appointment.pk %}">{{ invoice.appointment.scheduled_at|date:"M j, Y · g:i A" }}</a>{% else %}—{% endif %}</dd></div>
+            <div><dt>Issued on</dt><dd>{{ invoice.issued_on|date:"F j, Y" }}</dd></div>
+            <div><dt>Due date</dt><dd>{{ invoice.due_date|date:"F j, Y"|default:"—" }}</dd></div>
+            <div class="detail-wide"><dt>Notes</dt><dd>{{ invoice.notes|linebreaksbr|default:"No notes." }}</dd></div>
+        </dl>
+    </section>
+{% endblock %}

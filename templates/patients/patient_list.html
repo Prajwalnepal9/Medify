@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Patients | Medify{% endblock %}
+{% block page_title %}Patients{% endblock %}
+{% block content %}
+    <div class="page-heading">
+        <div><p class="eyebrow">Care directory</p><h1>Patients</h1><p class="muted">Manage patient profiles and contact details.</p></div>
+        <a class="button" href="{% url 'patients:patient_create' %}"><span aria-hidden="true">＋</span> Add patient</a>
+    </div>
+    <section class="panel">
+        <form class="toolbar" method="get">
+            <label class="search-box"><span aria-hidden="true">⌕</span><input type="search" name="q" value="{{ request.GET.q }}" placeholder="Search patients by name, email or phone"></label>
+            <button class="button button-outline" type="submit">Search</button>
+        </form>
+        {% if patients %}
+            <div class="table-wrap"><table>
+                <thead><tr><th>Patient</th><th>Contact</th><th>Date of birth</th><th>Gender</th><th><span class="sr-only">Actions</span></th></tr></thead>
+                <tbody>
+                    {% for patient in patients %}
+                        <tr>
+                            <td><a class="table-primary" href="{% url 'patients:patient_detail' patient.pk %}"><span class="table-avatar">{{ patient.full_name|first|upper }}</span><span>{{ patient.full_name }}</span></a></td>
+                            <td><span class="table-primary-text">{{ patient.email|default:"—" }}</span><span class="table-secondary">{{ patient.phone }}</span></td>
+                            <td>{{ patient.date_of_birth|date:"M j, Y"|default:"—" }}</td>
+                            <td>{{ patient.get_gender_display|default:"—" }}</td>
+                            <td class="table-action"><a href="{% url 'patients:patient_update' patient.pk %}">Edit</a></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table></div>
+            {% include "includes/pagination.html" %}
+        {% else %}
+            <div class="empty-state"><span class="empty-icon" aria-hidden="true">♙</span><strong>No patients found</strong><span>{% if request.GET.q %}Try another search or{% else %}Add your first patient to{% endif %} build your clinic directory.</span><a class="button" href="{% url 'patients:patient_create' %}">Add a patient</a></div>
+        {% endif %}
+    </section>
+{% endblock %}
