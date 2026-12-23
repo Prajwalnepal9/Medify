@@ -113,6 +113,8 @@ class AuthenticationTests(TestCase):
         response = self.client.get(reverse('login'))
         self.assertContains(response, 'data-password-toggle')
         self.assertContains(response, 'aria-controls="id_password"')
+        self.assertContains(response, 'data-password-hide-icon aria-hidden="true"')
+        self.assertContains(response, 'data-password-show-icon aria-hidden="true" hidden')
 
     def test_patient_signup_cannot_view_another_patient_records(self):
         from apps.appointments.models import Appointment

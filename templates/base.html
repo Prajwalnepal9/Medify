@@ -5,7 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}Medify{% endblock %}</title>
-    <link rel="stylesheet" href="{% static 'css/base.css' %}">
+    <link rel="stylesheet" href="{% static 'css/base.css' %}?v=2">
     {% block extra_head %}{% endblock %}
 </head>
 <body class="app-page">
@@ -106,7 +106,7 @@
             <footer class="app-footer"><span>Medify clinic management</span><span>Care, connected.</span></footer>
         </div>
     </div>
-    <script src="{% static 'js/main.js' %}" defer></script>
+    <script src="{% static 'js/main.js' %}?v=2" defer></script>
     {% block extra_scripts %}{% endblock %}
 </body>
 </html>

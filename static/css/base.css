@@ -201,7 +201,7 @@ body {
 .password-toggle:hover { background: #edf5f4; color: #0e7774; }
 .password-toggle:focus-visible { outline: 2px solid #62aaa5; outline-offset: 1px; }
 .password-toggle svg { display: block; width: 20px; height: 20px; }
-.password-toggle [hidden] { display: none; }
+.password-toggle [hidden] { display: none !important; }
 
 .input-icon {
     position: absolute;

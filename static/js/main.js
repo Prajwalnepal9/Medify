@@ -32,8 +32,12 @@ document.addEventListener("DOMContentLoaded", () => {
             input.type = showPassword ? "text" : "password";
             toggle.setAttribute("aria-label", showPassword ? "Hide password" : "Show password");
             toggle.setAttribute("aria-pressed", String(showPassword));
-            toggle.querySelector("[data-password-show-icon]")?.toggleAttribute("hidden", showPassword);
-            toggle.querySelector("[data-password-hide-icon]")?.toggleAttribute("hidden", !showPassword);
+            const showIcon = toggle.querySelector("[data-password-show-icon]");
+            const hideIcon = toggle.querySelector("[data-password-hide-icon]");
+            showIcon?.toggleAttribute("hidden", !showPassword);
+            hideIcon?.toggleAttribute("hidden", showPassword);
+            if (showIcon) showIcon.style.display = showPassword ? "block" : "none";
+            if (hideIcon) hideIcon.style.display = showPassword ? "none" : "block";
         });
     });
 });
