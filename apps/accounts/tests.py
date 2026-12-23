@@ -242,10 +242,15 @@ class AuthenticationTests(TestCase):
         )
 
     def test_admin_login_shortcut_redirects_to_admin(self):
-        response = self.client.get('/accounts/login/admin')
-
-        self.assertRedirects(
-            response,
-            reverse('admin:index'),
-            fetch_redirect_response=False,
-        )
+        for path in (
+            '/accounts/login/admin',
+            '/accounts/manage',
+            '/accounts/manage/',
+        ):
+            with self.subTest(path=path):
+                response = self.client.get(path)
+                self.assertRedirects(
+                    response,
+                    reverse('admin:index'),
+                    fetch_redirect_response=False,
+                )

@@ -24,6 +24,14 @@ urlpatterns = [
         'accounts/login/admin',
         RedirectView.as_view(pattern_name='admin:index', permanent=False),
     ),
+    path(
+        'accounts/manage',
+        RedirectView.as_view(pattern_name='admin:index', permanent=False),
+    ),
+    path(
+        'accounts/manage/',
+        RedirectView.as_view(pattern_name='admin:index', permanent=False),
+    ),
     path('', include('apps.accounts.urls')),
     path('patients/', include('apps.patients.urls')),
     path('doctors/', include('apps.doctors.urls')),

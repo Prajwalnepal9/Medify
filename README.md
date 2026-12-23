@@ -21,7 +21,7 @@ Open `http://127.0.0.1:8000/`, choose Patient or Doctor registration, and sign i
 - Appointment scheduling and status tracking
 - Invoice creation, status tracking, and patient association
 - Doctor self-registration with license review, clinic locations, and weekly availability
-- Django admin at `/manage/` (`/accounts/login/admin` redirects there)
+- Django admin at `/manage/` (`/accounts/login/admin` and `/accounts/manage` redirect there)
 
 Password reset messages are printed to the development console email backend.
 Account passwords are stored with Django's BCrypt-SHA256 hasher; password
